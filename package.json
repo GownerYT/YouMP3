@@ -1,5 +1,5 @@
 {
-  "name": "YouMP3",
+  "name": "yoump3",
   "version": "1.0.0",
   "description": "A js youtube to mp3 converter in a single .exe.",
   "main": "main.js",
@@ -9,5 +9,9 @@
   },
   "author": "Gabriel Sánchez",
   "license": "ISC",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "figlet": "^1.13.0"
+  }
 }
