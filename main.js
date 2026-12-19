@@ -2,6 +2,10 @@ import chalk from "chalk";
 import figlet from "figlet";
 import * as readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
+import os from 'node:os';
+import path from 'node:path';
+import { access, constants } from 'node:fs/promises';
+import youtubeDl from "youtube-dl-exec";
 
 const log = console.log;
 
@@ -31,6 +35,15 @@ function isValidYoutubeUrl(urlString) {
     return result;
 }
 
+async function directoryExists(directory) {
+    try {
+        await access(directory, constants.R_OK | constants.W_OK);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 async function main(){
     const title = await figlet.text("YouMP3");
     const rl = readline.createInterface({ input, output });
@@ -39,8 +52,10 @@ async function main(){
 
     log(chalk.red("YouTube to MP3 converter"));
 
+    let enteredURL;
+
     while (true) {
-        const enteredURL = await rl.question("Introduce the YouTube URL:\n");
+        enteredURL = await rl.question("Introduce the YouTube URL:\n");
 
         const correctURL = isValidYoutubeUrl(enteredURL);
 
@@ -51,6 +66,37 @@ async function main(){
             log(chalk.red("Invalid URL. Please try again."));
         }
     }
+
+    const rootDir = os.homedir();
+    const folderName = "Downloads";
+    const downloadsPath = path.join(rootDir,folderName);
+    let outputPath;
+
+    while (true) {
+        const inputRoute = await rl.question(`Where do you want to save the MP3?\n${chalk.gray(downloadsPath)}\n`);
+
+        outputPath = inputRoute.trim() === "" ? downloadsPath : inputRoute.trim();
+
+        
+        const pathExists = await directoryExists(outputPath);
+
+        if (pathExists === true) {
+            log(chalk.green("Output directory validated!"));
+            break;
+        } else {
+            log(chalk.red("Directory does not exist or is not accessible. Please try again."));
+        }
+        
+    }    
+
+    const info = await youtubeDl(enteredURL, { dumpSingleJson: true });
+
+    //https://www.youtube.com/watch?v=pDpmOVHI0ls
+    log(info.title);
+    log(info.duration);
+    log(info.uploader);
+    log(info.thumbnail);
+    log(info.id);
 
     rl.close();
 }
