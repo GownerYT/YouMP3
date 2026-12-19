@@ -1,0 +1,13 @@
+{
+  "name": "YouMP3",
+  "version": "1.0.0",
+  "description": "A js youtube to mp3 converter in a single .exe.",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node main.js"
+  },
+  "author": "Gabriel Sánchez",
+  "license": "ISC",
+  "type": "module"
+}
