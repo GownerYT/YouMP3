@@ -11,4 +11,5 @@ https://nodejs.org/api/os.html?utm_source=chatgpt.com
 https://nodejs.org/api/path.html?utm_source=chatgpt.com
 https://nodejs.org/api/fs.html#fspromisesaccesspath-mode
 https://www.npmjs.com/package/youtube-dl-exec
+https://github.com/yt-dlp/yt-dlp?utm_source=chatgpt.com#output-template
 ```

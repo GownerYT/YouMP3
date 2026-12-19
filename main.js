@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { access, constants } from 'node:fs/promises';
 import youtubeDl from "youtube-dl-exec";
+import ffmpegPath from "ffmpeg-static";
 
 const log = console.log;
 
@@ -46,59 +47,102 @@ async function directoryExists(directory) {
 
 async function main(){
     const title = await figlet.text("YouMP3");
-    const rl = readline.createInterface({ input, output });
+    let rl = readline.createInterface({ input, output });
+    let isRlClosed = false;
     
-    log(chalk.red(title));
-
-    log(chalk.red("YouTube to MP3 converter"));
-
-    let enteredURL;
-
-    while (true) {
-        enteredURL = await rl.question("Introduce the YouTube URL:\n");
-
-        const correctURL = isValidYoutubeUrl(enteredURL);
-
-        if(correctURL === true){
-            log(chalk.green("Valid URL!"));
-            break;
-        } else {
-            log(chalk.red("Invalid URL. Please try again."));
+    mainLoop: while(true) {
+        if(isRlClosed === true) {
+            rl = readline.createInterface({ input, output });
+            isRlClosed = false;
         }
+
+        log(chalk.red(title));
+
+        log(chalk.red("YouTube to MP3 converter"));
+
+        let enteredURL;
+
+        while (true) {
+            enteredURL = await rl.question("Introduce the YouTube URL:\n");
+
+            const correctURL = isValidYoutubeUrl(enteredURL);
+
+            if(enteredURL.trim() === "exit"){
+                rl.close();
+                return;
+            }
+
+            if(enteredURL.trim() === "clear"){
+                console.clear();
+                continue mainLoop;
+            }
+
+            if(correctURL === true){
+                log(chalk.green("Valid URL!"));
+                break;
+            } else {
+                log(chalk.red("Invalid URL. Please try again."));
+            }
+        }
+
+        const rootDir = os.homedir();
+        const folderName = "Downloads";
+        const downloadsPath = path.join(rootDir,folderName);
+        let outputPath;
+
+        while (true) {
+            const inputRoute = await rl.question(`Where do you want to save the MP3?\n${chalk.gray(downloadsPath)}\n`);
+
+            outputPath = inputRoute.trim() === "" ? downloadsPath : inputRoute.trim();
+
+            if(inputRoute.trim() === "exit"){
+                rl.close();
+                return;
+            }
+
+            if(inputRoute.trim() === "clear"){
+                console.clear();
+                continue mainLoop;
+            }
+            
+            const pathExists = await directoryExists(outputPath);
+
+            if (pathExists === true) {
+                log(chalk.green("Output directory validated!"));
+                break;
+            } else {
+                log(chalk.red("Directory does not exist or is not accessible. Please try again."));
+            }
+            
+        }    
+
+        const info = await youtubeDl(enteredURL, {dumpSingleJson: true});
+
+        const outputFile = path.join(outputPath,`${info.title}.mp3`);
+
+        log(chalk.gray("Converting video please wait..."));
+
+        try {
+            const conversion = await youtubeDl(enteredURL, { 
+                extractAudio: true, 
+                audioFormat: "mp3", 
+                audioQuality: 0, 
+                output: outputFile,
+                ffmpegLocation: ffmpegPath  
+            });
+            log(chalk.green("Conversion completed successfully!"));
+            console.clear();
+            isRlClosed = true;
+            rl.close();
+            
+        } catch {
+            log(chalk.red("Error: Could not convert the video to MP3."));
+            
+        }
+    
+        
     }
-
-    const rootDir = os.homedir();
-    const folderName = "Downloads";
-    const downloadsPath = path.join(rootDir,folderName);
-    let outputPath;
-
-    while (true) {
-        const inputRoute = await rl.question(`Where do you want to save the MP3?\n${chalk.gray(downloadsPath)}\n`);
-
-        outputPath = inputRoute.trim() === "" ? downloadsPath : inputRoute.trim();
-
-        
-        const pathExists = await directoryExists(outputPath);
-
-        if (pathExists === true) {
-            log(chalk.green("Output directory validated!"));
-            break;
-        } else {
-            log(chalk.red("Directory does not exist or is not accessible. Please try again."));
-        }
-        
-    }    
-
-    const info = await youtubeDl(enteredURL, { dumpSingleJson: true });
-
-    //https://www.youtube.com/watch?v=pDpmOVHI0ls
-    log(info.title);
-    log(info.duration);
-    log(info.uploader);
-    log(info.thumbnail);
-    log(info.id);
-
-    rl.close();
+    
 }
 
 main();
