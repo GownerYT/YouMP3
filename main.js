@@ -47,15 +47,9 @@ async function directoryExists(directory) {
 
 async function main(){
     const title = await figlet.text("YouMP3");
-    let rl = readline.createInterface({ input, output });
-    let isRlClosed = false;
+    const rl = readline.createInterface({ input, output });
     
     mainLoop: while(true) {
-        if(isRlClosed === true) {
-            rl = readline.createInterface({ input, output });
-            isRlClosed = false;
-        }
-
         log(chalk.red(title));
 
         log(chalk.red("YouTube to MP3 converter"));
@@ -131,9 +125,8 @@ async function main(){
                 ffmpegLocation: ffmpegPath  
             });
             log(chalk.green("Conversion completed successfully!"));
-            console.clear();
-            isRlClosed = true;
             rl.close();
+            return;
             
         } catch {
             log(chalk.red("Error: Could not convert the video to MP3."));
