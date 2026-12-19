@@ -6,7 +6,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { access, constants } from 'node:fs/promises';
 import youtubeDl from "youtube-dl-exec";
-import ffmpegPath from "ffmpeg-static";
+//import ffmpegPath from "ffmpeg-static";
+
+const appDirectory = path.dirname(process.execPath);
+
+const ytDlpPath = path.join(appDirectory, "bin", "yt-dlp.exe");
+const ffmpegPath = path.join(appDirectory, "bin", "ffmpeg.exe");
+
+const youtubeDlCustom = youtubeDl.create(ytDlpPath);
 
 const log = console.log;
 
@@ -110,14 +117,15 @@ async function main(){
             
         }    
 
-        const info = await youtubeDl(enteredURL, {dumpSingleJson: true});
+        const info = await youtubeDlCustom(enteredURL, {dumpSingleJson: true});
 
         const outputFile = path.join(outputPath,`${info.title}.mp3`);
 
         log(chalk.gray("Converting video please wait..."));
+        
 
         try {
-            const conversion = await youtubeDl(enteredURL, { 
+            const conversion = await youtubeDlCustom(enteredURL, { 
                 extractAudio: true, 
                 audioFormat: "mp3", 
                 audioQuality: 0, 

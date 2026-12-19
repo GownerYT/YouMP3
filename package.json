@@ -8,6 +8,7 @@
     "start": "node main.js"
   },
   "author": "Gabriel Sánchez",
+  "bin": "main.js",
   "license": "ISC",
   "type": "module",
   "dependencies": {
@@ -15,5 +16,8 @@
     "ffmpeg-static": "^5.3.0",
     "figlet": "^1.13.0",
     "youtube-dl-exec": "^3.1.20"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.26.3"
   }
 }

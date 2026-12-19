@@ -13,3 +13,9 @@ https://nodejs.org/api/fs.html#fspromisesaccesspath-mode
 https://www.npmjs.com/package/youtube-dl-exec
 https://github.com/yt-dlp/yt-dlp?utm_source=chatgpt.com#output-template
 ```
+
+## comando build
+
+```Bash
+npx @yao-pkg/pkg . --sea --targets node24-win-x64 --output YouMP3.exe
+```
