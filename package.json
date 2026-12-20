@@ -4,7 +4,7 @@
   "description": "A js youtube to mp3 converter in a single .exe.",
   "main": "main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "start": "node main.js",
     "build": "npx @yao-pkg/pkg . --sea --targets node24-win-x64 --output YouMP3.exe"
   },
@@ -19,6 +19,7 @@
     "youtube-dl-exec": "^3.1.20"
   },
   "devDependencies": {
-    "@yao-pkg/pkg": "^6.26.3"
+    "@yao-pkg/pkg": "^6.26.3",
+    "jest": "^30.5.2"
   }
 }
